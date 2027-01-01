@@ -18,7 +18,7 @@ SOURCES=api.c apigeom.c box.c global.c hash.c parallel.c threads.c camera.c rend
 
 OBJS=$(SOURCES:.c=.o)
 
-CFLAGS=-DSPEC_MPI -DNDEBUG -g
+CFLAGS=-DSPEC_MPI -DNDEBUG -g -Wno-error=incompatible-pointer-types
 COPTIMIZE = -O2
 
 LDFLAGS=-lm

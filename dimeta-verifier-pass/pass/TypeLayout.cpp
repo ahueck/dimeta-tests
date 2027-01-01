@@ -6,7 +6,7 @@
 #include <llvm/Support/Format.h>
 #include <llvm/Support/raw_ostream.h>
 
-#include <llvm/Support/type_traits.h>
+#include <cassert>
 #include <memory>
 #include <string>
 #include <type_traits>
