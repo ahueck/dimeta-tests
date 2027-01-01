@@ -3,6 +3,7 @@ MPICC ?= OMPI_CC=clang mpicc
 
 .PHONY: all
 all:
+	if [ ! -f medi/generated/medi/ampiDefinitions.h ]; then $(MAKE) -C medi all; fi
 	$(MAKE) -C lulesh all
 
 .PHONY: clean

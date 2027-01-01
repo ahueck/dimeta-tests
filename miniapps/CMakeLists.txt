@@ -1,4 +1,6 @@
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+find_program(DITESTS_GSL_EXECUTABLE gsl)
+set(DITESTS_LULESH_AD_MEDI_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/lulesh-ad/medi/generated/medi/ampiDefinitions.h")
 
 set(DITEST_MINIAPP_INTEGRATION_RESULT ${PROJECT_BINARY_DIR}/miniapp-exec)
 file(MAKE_DIRECTORY ${DITEST_MINIAPP_INTEGRATION_RESULT})
@@ -37,6 +39,11 @@ foreach(name bench_dir bench_work_dir bench_args build_vars IN ZIP_LISTS benchma
 
   if(name STREQUAL "tealeaf-hip" AND NOT DITESTS_HIP_RUNNABLE)
     message(STATUS "Skipping test ${name} (HIP device not found)")
+    continue()
+  endif()
+
+  if(name STREQUAL "lulesh-ad" AND NOT EXISTS "${DITESTS_LULESH_AD_MEDI_HEADER}" AND NOT DITESTS_GSL_EXECUTABLE)
+    message(STATUS "Skipping test ${name} (missing ${DITESTS_LULESH_AD_MEDI_HEADER} and gsl generator not found)")
     continue()
   endif()
 

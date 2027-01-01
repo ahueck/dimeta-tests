@@ -9,12 +9,15 @@
 #include "llvm/IR/Function.h"
 #include "llvm/IR/InstIterator.h"
 #include "llvm/IR/Instructions.h"
-#include "llvm/IR/LegacyPassManager.h"
 #include "llvm/IR/Module.h"
 #include "llvm/IR/PassManager.h"
-#include "llvm/Pass.h"
+#include "llvm/Config/llvm-config.h"
 #include "llvm/Passes/PassBuilder.h"
+#if LLVM_VERSION_MAJOR >= 23
+#include "llvm/Plugins/PassPlugin.h"
+#else
 #include "llvm/Passes/PassPlugin.h"
+#endif
 #include "llvm/Support/raw_ostream.h"
 
 #include <cstdlib>
@@ -79,7 +82,11 @@ public:
     }
     for (auto &inst : llvm::instructions(func)) {
       if (auto *call_inst = llvm::dyn_cast<llvm::CallBase>(&inst)) {
-        if (call_inst->getCalledFunction()->getName() == "malloc") {
+        auto *callee = call_inst->getCalledFunction();
+        if (!callee) {
+          continue;
+        }
+        if (callee->getName() == "malloc") {
           llvm::errs() << func.getName() << ":\n";
         }
         print_type(call_inst);

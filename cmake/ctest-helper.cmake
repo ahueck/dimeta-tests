@@ -11,8 +11,20 @@ function(ditest_add_integration_test name bench_dir bench_args exe_dir result_di
         WORKING_DIRECTORY ${bench_dir}
     )
 
+    set(BUILD_ENV)
+    if(LLVM_VERSION_MAJOR LESS 15 OR DITESTS_TYPEART_FILE_SERIALIZATION)
+        list(APPEND BUILD_ENV "TYPEART_TYPES=${TYPEART_OUTPUT}")
+    endif()
+    if(LLVM_VERSION_MAJOR GREATER_EQUAL 15 AND DITESTS_TYPEART_FILE_SERIALIZATION)
+        list(APPEND BUILD_ENV "TYPEART_TYPE_SERIALIZATION=file")
+    endif()
+
     if(name MATCHES ".*-(hip|cuda)")
-        set_property(TEST test_build_${name} APPEND PROPERTY ENVIRONMENT "TYPEART_GPU=1")
+        list(APPEND BUILD_ENV "TYPEART_GPU=1")
+    endif()
+
+    if(BUILD_ENV)
+        set_property(TEST test_build_${name} PROPERTY ENVIRONMENT ${BUILD_ENV})
     endif()
 
     add_test(NAME test_clean_${name}
@@ -41,6 +53,10 @@ function(ditest_add_integration_test name bench_dir bench_args exe_dir result_di
 
     string(REPLACE " " ";" bench_arg_list ${bench_args})
     set(MUST_ARGS --must:mpiexec \"mpirun --oversubscribe\" --must:nodl --must:stacktrace none --must:errorcode 0 --must:typeart --must:output json --must:quiet --must:output-dir ${MUST_OUTPUT} --must:temp ${MUST_OUTPUT}/must_temp)
+    if(DITESTS_MUST_EXTRA_ARGS)
+        separate_arguments(_extra_must_args NATIVE_COMMAND "${DITESTS_MUST_EXTRA_ARGS}")
+        list(APPEND MUST_ARGS ${_extra_must_args})
+    endif()
 
     string(REPLACE ";" " " MUST_ARGS_JOINED "${MUST_ARGS}")
     string(REPLACE ";" " " BENCH_ARG_LIST_JOINED "${bench_arg_list}")
@@ -51,12 +67,14 @@ function(ditest_add_integration_test name bench_dir bench_args exe_dir result_di
     )
 
     set(TEST_ENV
-        "TYPEART_TYPES=${TYPEART_OUTPUT}"
         "PRTE_ALLOW_RUN_AS_ROOT=1"
         "PRTE_ALLOW_RUN_AS_ROOT_CONFIRM=1"
         "OMPI_ALLOW_RUN_AS_ROOT=1"
         "OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1"
     )
+    if(LLVM_VERSION_MAJOR LESS 15 OR DITESTS_TYPEART_FILE_SERIALIZATION)
+        list(APPEND TEST_ENV "TYPEART_TYPES=${TYPEART_OUTPUT}")
+    endif()
 
     if(name MATCHES ".*-(hip|cuda)")
         list(APPEND TEST_ENV "TYPEART_GPU=1")

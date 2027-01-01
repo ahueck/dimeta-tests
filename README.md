@@ -39,6 +39,20 @@ To setup, execute from the root project folder:
 - MUST: [bootstrap](support/must-bootstrap.sh)
 - testsuite requirements: llvm-lit (installable via Python `pip`), FileCheck (included with Clang)
 
+### LLVM 15+ / 23
+
+```shell
+MUST_PATH=/path/to/MUST/install cmake -S . -B build
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+Optional CMake options:
+- `-DMUST_PATH=<path>`: alternative to the `MUST_PATH` environment variable.
+- `-DFETCHCONTENT_SOURCE_DIR_LLVM-DIMETA=<path>`: use a local `llvm-dimeta` checkout.
+- `-DDITESTS_TYPEART_FILE_SERIALIZATION=ON`: force YAML file serialization instead of the LLVM 15+ default.
+- `-DDITESTS_MUST_EXTRA_ARGS="<flags>"`: pass extra flags to `mustrun` (e.g., `--must:no-user-cache`).
+
 ### MPI BugBench tests
 
 In [root level](./) created `build` folder `cmake ..` generates:
